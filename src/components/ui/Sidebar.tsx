@@ -5,12 +5,13 @@ import { SideBarItem } from "./SidebarItem";
 
 export function SideBar() {
 
+    // TODO- handle the tags
     const handleClick = () => {
-       window.location.href = "https://www.google.com";
+       window.location.href = "/dashboard"; 
     };
     return (
         <div className="h-screen w-72 bg-white left-0 top-0 border-r border-gray-300 fixed shadow-md flex flex-col p-6">
-            <div className="pr-2 flex items-center text-2xl pb-2 text-purple-800">
+            <div className="pr-2 pb-8 flex items-center text-2xl text-purple-800">
                 <Logo />
                 <div className="pl-2  text-gray-700">
                 Second Brain

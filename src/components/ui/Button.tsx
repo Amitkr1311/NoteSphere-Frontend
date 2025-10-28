@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 
 interface ButtonProps {
-    variant    :  "primary" | "secondary";
+    variant    :  "primary" | "secondary" | "destructive";
     size       :  "md" | "sm" | "lg";
     text       :  string;
     startIcon? :  ReactElement;
@@ -10,8 +10,9 @@ interface ButtonProps {
 }
 
 const variantStyles = {
-    "primary"  : "bg-purple-600 text-white",
-    "secondary": "bg-purple-300 text-purple-600"
+    "primary"    :  "bg-purple-600 text-white",
+    "secondary"  :  "bg-purple-300 text-purple-600",
+    "destructive":  ""
 }
 
 const sizeStyles = {

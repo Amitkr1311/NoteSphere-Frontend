@@ -4,6 +4,9 @@ import { CrossIcon } from "./CrossIcon";
 import { InputBox } from "./InputBox";
 import { BACKEND_URL } from "../../config";
 import axios from "axios"
+import { AppDispatch } from "./store";
+import { useDispatch } from "react-redux";
+import { fetchContents } from "./contentSlice";
 
 enum contentType {
     Youtube = "youtube",
@@ -14,23 +17,40 @@ export function CreateContentModal({open, onClose}: any) {
 
     const titleref = useRef<HTMLInputElement>(null);
     const linkref = useRef<HTMLInputElement>(null);
-    const [type, setType] = useState(contentType.Youtube)
+    const [type, setType] = useState(contentType.Youtube);
+    const dispatch = useDispatch<AppDispatch>();
 
     async function addContent() {
-        const title = titleref.current?.value;
-        const link = linkref.current?.value;
+    const title = titleref.current?.value;
+    const link = linkref.current?.value;
 
-        await axios.post(`${BACKEND_URL}/api/v1/content`, {
-            title: title,
-            type : type,
-            link : link,
-
-        },{
-            headers : {
-                "Authorization": localStorage.getItem("token")
-            }
-        })
+    if (!title || !link) {
+      alert("Please fill in all fields!");
+      return;
     }
+
+    try {
+      await axios.post(
+        `${BACKEND_URL}/api/v1/content`,
+        { title, type, link },
+        {
+          headers: {
+            Authorization: localStorage.getItem("token"),
+          },
+        }
+      );
+
+      // ✅ Refresh the content list immediately after adding
+      dispatch(fetchContents());
+
+      // ✅ Close the modal
+      onClose();
+
+    } catch (err) {
+      console.error("Failed to add content:", err);
+      alert("Something went wrong while adding content!");
+    }
+  }
 
     return <div>
         {open && (

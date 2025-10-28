@@ -2,17 +2,12 @@ import { useState } from "react";
 import { Button } from "../components/ui/Button"
 import { CreateContentModal } from "../components/ui/CreateContentModal";
 import { PlusIcon } from "../Icon/PlusIcon"
-import { ShareIcon } from "../Icon/ShareIcon"
 import { SideBar } from "../components/ui/Sidebar";
 import { ContentList } from "../components/ui/ContentList";
-import { RecoilRoot } from "recoil";
-import { useFetchContents } from "../components/ui/GetContents/useFetchContent";
-
+import { ShareBrainButton } from "../components/ui/ShareButton";
 
 export function DashBoard() {
   const [modelOpen, setModelOpen] = useState(false);
-  //const content = ContentList();
-  useFetchContents();
 
   return (
     <div>
@@ -30,19 +25,11 @@ export function DashBoard() {
             size="md"
             onClick={() => {setModelOpen(true)}}
           />
-          <Button 
-            startIcon={<ShareIcon size="md"/>}
-            variant="secondary"
-            text="Share brain"
-            size="md"
-            onClick={() => {}}
-          />
+          <ShareBrainButton />
         </div>
 
         <div className="flex gap-6 flex-wrap justify-start">
-          <RecoilRoot>
-            <ContentList />
-          </RecoilRoot>
+          <ContentList />
         </div>
       </div>
     </div>
