@@ -1,6 +1,14 @@
 import { ShareIcon } from "../../Icon/ShareIcon";
 import { DocumentIcon } from "../../Icon/DocumentIcon";
 import { DeleteIcon } from "../../Icon/DeleteIcon";
+import { YoutubeIcon } from "../../Icon/youtubeIcon";
+import { TwitterIcon } from "../../Icon/twitterIcon";
+import { InstagramIcon } from "../../Icon/instagramIcon";
+import { MediumIcon } from "../../Icon/mediumIcon";
+import { LinkedinIcon } from "../../Icon/linkedinIcon";
+import { GithubIcon } from "../../Icon/githubIcon";
+import { RedditIcon } from "../../Icon/redditIcon";
+import { Toast } from "./Toast";
 import axios from "axios";
 import { BACKEND_URL } from "../../config";
 import { useDispatch } from "react-redux";
@@ -13,32 +21,85 @@ interface cardProps {
   _id: string;
   title: string;
   link: string;
-  type: "youtube" | "twitter";
+  type: "youtube" | "twitter" | "instagram" | "medium" | "linkedin" | "github" | "reddit";
+  readOnly?: boolean;
 }
 
-export function Card({ _id, title, link, type }: cardProps) {
+interface ToastState {
+  show: boolean;
+  message: string;
+  type: "success" | "error";
+}
+
+export function Card({ _id, title, link, type, readOnly = false }: cardProps) {
   const dispatch = useDispatch<AppDispatch>();
   const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState<ToastState>({ show: false, message: "", type: "success" });
+
+  console.log("🎯 Card component received:", { _id, title, link, type });
 
   // Defensive checks
   const safeLink = link ?? "";
+  
+  // Type checks for each social media
   const isYouTube = type === "youtube";
   const isTwitter = type === "twitter";
+  const isInstagram = type === "instagram";
+  const isMedium = type === "medium";
+  const isLinkedIn = type === "linkedin";
+  const isGithub = type === "github";
+  const isReddit = type === "reddit";
 
-  // ✅ Cleanly handle embed and link safety
-  const youtubeEmbedLink = safeLink.includes("watch?v=")
-    ? safeLink.replace("watch?v=", "embed/")
-    : safeLink;
+  // ✅ Extract YouTube video ID and create proper embed URL
+  const getYouTubeEmbedLink = (url: string) => {
+    let videoId = "";
+    
+    // Handle youtu.be/VIDEO_ID format
+    if (url.includes("youtu.be/")) {
+      videoId = url.split("youtu.be/")[1]?.split(/[?&]/)[0] || "";
+    }
+    // Handle youtube.com/watch?v=VIDEO_ID format
+    else if (url.includes("watch?v=")) {
+      videoId = url.split("watch?v=")[1]?.split("&")[0] || "";
+    }
+    // Handle youtube.com/embed/VIDEO_ID format (already embedded)
+    else if (url.includes("youtube.com/embed/")) {
+      return url;
+    }
+    
+    return videoId ? `https://www.youtube.com/embed/${videoId}` : url;
+  };
+
+  const youtubeEmbedLink = getYouTubeEmbedLink(safeLink);
 
   const twitterLink = safeLink.includes("x.com")
     ? safeLink.replace("x.com", "twitter.com")
     : safeLink;
 
-  // ✅ Delete handler
-  const handleDelete = async () => {
-    const confirmDelete = window.confirm("🗑️ Are you sure you want to delete this content?");
-    if (!confirmDelete) return;
 
+  // Get the appropriate icon based on type
+  const getTypeIcon = () => {
+    switch(type) {
+      case "youtube":
+        return <YoutubeIcon />;
+      case "twitter":
+        return <TwitterIcon />;
+      case "instagram":
+        return <InstagramIcon />;
+      case "medium":
+        return <MediumIcon />;
+      case "linkedin":
+        return <LinkedinIcon />;
+      case "github":
+        return <GithubIcon />;
+      case "reddit":
+        return <RedditIcon />;
+      default:
+        return <DocumentIcon />;
+    }
+  };
+
+  const handleDelete = async () => {
     try {
       setDeleting(true);
       await axios.delete(`${BACKEND_URL}/api/v1/content`, {
@@ -48,11 +109,14 @@ export function Card({ _id, title, link, type }: cardProps) {
         },
       });
 
+      // Show success toast
+      setToast({ show: true, message: "Content deleted successfully!", type: "success" });
+      
       // 🔁 Refresh content list after deletion
       dispatch(fetchContents());
     } catch (err) {
       console.error("❌ Error deleting content:", err);
-      alert("Failed to delete content");
+      setToast({ show: true, message: "Failed to delete content", type: "error" });
     } finally {
       setDeleting(false);
     }
@@ -69,7 +133,7 @@ export function Card({ _id, title, link, type }: cardProps) {
       <div className="flex justify-between items-center mb-3">
         <div className="flex items-center gap-2 text-md">
           <div className="text-gray-500">
-            <DocumentIcon />
+            {getTypeIcon()}
           </div>
 
           {/* ✅ Styled title box */}
@@ -95,15 +159,17 @@ export function Card({ _id, title, link, type }: cardProps) {
             </button>
           )}
 
-          {/* ✅ Delete button */}
-          <button
-            onClick={handleDelete}
-            disabled={deleting}
-            className="text-gray-500 p-1 rounded-md hover:text-red-700 hover:-translate-y-0.5 transition-all"
-            title="Delete Content"
-          >
-            <DeleteIcon />
-          </button>
+          {/* ✅ Delete button - only show if not in read-only mode */}
+          {!readOnly && (
+            <button
+              onClick={handleDelete}
+              disabled={deleting}
+              className="text-gray-500 p-1 rounded-md hover:text-red-700 hover:-translate-y-0.5 transition-all cursor-pointer"
+              title="Delete Content"
+            >
+              <DeleteIcon />
+            </button>
+          )}
         </div>
       </div>
 
@@ -130,7 +196,101 @@ export function Card({ _id, title, link, type }: cardProps) {
             </blockquote>
           </div>
         )}
+
+        {isInstagram && safeLink && (
+          <div className="w-full h-full flex flex-col justify-center items-center gap-3 p-6 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 rounded-lg">
+            <div className="text-white text-7xl drop-shadow-lg">
+              {getTypeIcon()}
+            </div>
+            <p className="text-white font-semibold text-center text-sm">Instagram Post</p>
+            <a 
+              href={safeLink} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white text-purple-600 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors"
+            >
+              View on Instagram
+            </a>
+          </div>
+        )}
+
+        {isMedium && safeLink && (
+          <div className="w-full h-full flex flex-col justify-center items-center gap-3 p-6 bg-gradient-to-br from-gray-800 to-gray-900 rounded-lg">
+            <div className="text-white text-7xl drop-shadow-lg">
+              {getTypeIcon()}
+            </div>
+            <p className="text-white font-semibold text-center text-sm">Medium Article</p>
+            <a 
+              href={safeLink} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white text-gray-900 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors"
+            >
+              Read on Medium
+            </a>
+          </div>
+        )}
+
+        {isLinkedIn && safeLink && (
+          <div className="w-full h-full flex flex-col justify-center items-center gap-3 p-6 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg">
+            <div className="text-white text-7xl drop-shadow-lg">
+              {getTypeIcon()}
+            </div>
+            <p className="text-white font-semibold text-center text-sm">LinkedIn Post</p>
+            <a 
+              href={safeLink} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white text-blue-700 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors"
+            >
+              View on LinkedIn
+            </a>
+          </div>
+        )}
+
+        {isGithub && safeLink && (
+          <div className="w-full h-full flex flex-col justify-center items-center gap-3 p-6 bg-gradient-to-br from-gray-700 via-gray-800 to-black rounded-lg">
+            <div className="text-white text-7xl drop-shadow-lg">
+              {getTypeIcon()}
+            </div>
+            <p className="text-white font-semibold text-center text-sm">GitHub Repository</p>
+            <a 
+              href={safeLink} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white text-gray-900 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors"
+            >
+              View on GitHub
+            </a>
+          </div>
+        )}
+
+        {isReddit && safeLink && (
+          <div className="w-full h-full flex flex-col justify-center items-center gap-3 p-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg">
+            <div className="text-white text-7xl drop-shadow-lg">
+              {getTypeIcon()}
+            </div>
+            <p className="text-white font-semibold text-center text-sm">Reddit Post</p>
+            <a 
+              href={safeLink} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="bg-white text-orange-600 px-4 py-2 rounded-full text-sm font-medium hover:bg-gray-100 transition-colors"
+            >
+              View on Reddit
+            </a>
+          </div>
+        )}
       </div>
+
+      {/* Toast Notification */}
+      {toast.show && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast({ ...toast, show: false })}
+        />
+      )}
     </div>
   );
 }

@@ -4,7 +4,12 @@ import { fetchContents } from "./contentSlice";
 import { RootState, AppDispatch } from "./store";
 import { Card } from "./Card";
 
-export function ContentList() {
+interface ContentListProps {
+  filter: string;
+  sortBy: string;
+}
+
+export function ContentList({ filter, sortBy }: ContentListProps) {
   const dispatch = useDispatch<AppDispatch>();
 
   // ✅ Extract Redux state
@@ -12,19 +17,34 @@ export function ContentList() {
   const status = useSelector((state: RootState) => state.content.status);
   const error = useSelector((state: RootState) => state.content.error);
 
-  // ✅ Fetch contents on first load or when user logs in again
+  // ✅ Filter contents based on selected filter
+  const filteredContents = filter === "All" 
+    ? contents 
+    : contents.filter(content => content.type.toLowerCase() === filter.toLowerCase());
+
+  // ✅ Sort contents based on sortBy option
+  const sortedContents = [...filteredContents].sort((a, b) => {
+    switch (sortBy) {
+      case "recent":
+        // Assuming newer _id means more recent (MongoDB ObjectId behavior)
+        return b._id.localeCompare(a._id);
+      case "oldest":
+        return a._id.localeCompare(b._id);
+      case "name":
+        return a.title.localeCompare(b.title);
+      case "type":
+        return a.type.localeCompare(b.type);
+      default:
+        return 0;
+    }
+  });
+
+  // ✅ Fetch contents on first load
   useEffect(() => {
     if (status === "idle") {
       dispatch(fetchContents());
     }
-  }, [status, dispatch]);
-
-  // ✅ Optional: Refetch when content list becomes empty after a delete
-  useEffect(() => {
-    if (status === "succeeded" && contents.length === 0) {
-      dispatch(fetchContents());
-    }
-  }, [contents.length, status, dispatch]);
+  },);
 
   // ✅ Handle states
   if (status === "loading")
@@ -37,19 +57,27 @@ export function ContentList() {
       </div>
     );
 
-  if (contents.length === 0)
+  if (sortedContents.length === 0)
     return (
       <div className="text-gray-500 italic text-center mt-10">
-        No content added yet. ✨
+        {filter === "All" ? "No content added yet. ✨" : `No ${filter} content found. Try adding some!`}
       </div>
     );
 
-  // ✅ Render list
   return (
     <div className="flex gap-6 flex-wrap justify-start p-4 transition-all">
-      {contents.map(({ _id, type, title, link }) => (
-        <Card key={_id} _id={_id} type={type} title={title} link={link} />
-      ))}
+      {sortedContents.map((content) => {
+        console.log("🎴 Rendering card for:", content);
+        return (
+          <Card 
+            key={content._id} 
+            _id={content._id} 
+            type={content.type} 
+            title={content.title} 
+            link={content.link} 
+          />
+        );
+      })}
     </div>
   );
 }

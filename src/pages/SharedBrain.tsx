@@ -8,7 +8,7 @@ interface Content {
   _id: string;
   title: string;
   link: string;
-  type: "youtube" | "twitter";
+  type: "youtube" | "twitter" | "instagram" | "medium" | "linkedin" | "github" | "reddit";
 }
 
 export function SharedBrain() {
@@ -73,6 +73,7 @@ export function SharedBrain() {
               type={content.type}
               title={content.title}
               link={content.link}
+              readOnly={true}
             />
           ))}
         </div>
