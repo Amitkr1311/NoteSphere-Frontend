@@ -17,6 +17,8 @@ interface NavbarProps {
     onShare?: () => void;
     sortBy: string;
     onSortChange: (sortBy: string) => void;
+    searchQuery?: string;
+    onSearchChange?: (query: string) => void;
 }
 
 interface ToastState {
@@ -25,8 +27,7 @@ interface ToastState {
     type: "success" | "error";
 }
 
-export function Navbar({ isOpen, setIsOpen, onAddContent, onOpenChat, onShare, sortBy, onSortChange }: NavbarProps) {
-    const [searchQuery, setSearchQuery] = useState("");
+export function Navbar({ isOpen, setIsOpen, onAddContent, onOpenChat, onShare, sortBy, onSortChange, searchQuery = "", onSearchChange }: NavbarProps) {
     const [sortOpen, setSortOpen] = useState(false);
     const [shareLoading, setShareLoading] = useState(false);
     const [toast, setToast] = useState<ToastState>({ show: false, message: "", type: "success" });
@@ -114,7 +115,7 @@ export function Navbar({ isOpen, setIsOpen, onAddContent, onOpenChat, onShare, s
                     type="text"
                     placeholder="Search content..."
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => onSearchChange?.(e.target.value)}
                     className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all bg-gray-50 text-sm"
                 />
             </div>

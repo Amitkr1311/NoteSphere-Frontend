@@ -7,6 +7,7 @@ interface ButtonProps {
     startIcon? :  ReactElement;
     endIcon?    :  ReactElement;
     onClick?    :  () => void;
+    disabled?   :  boolean;
 }
 
 const variantStyles = {
@@ -21,14 +22,13 @@ const sizeStyles = {
     "lg"       : "text-lg py-4 px-6"
 }
 
-//const defaultStyles = "rounded-md m-2 flex items-center";
 const defaultStyles = "rounded-md m-2 flex items-center justify-center font-normal cursor-pointer";
 
 export const Button = (props: ButtonProps) => {
-    const className = `${variantStyles[props.variant]} ${sizeStyles[props.size]} ${defaultStyles}`;
+    const className = `${variantStyles[props.variant]} ${sizeStyles[props.size]} ${defaultStyles} ${props.disabled ? "opacity-60 cursor-not-allowed" : "hover:opacity-90 active:scale-95"}`;
     
     return (
-        <button className={className} onClick={props.onClick}>
+        <button className={className} onClick={props.onClick} disabled={props.disabled}>
             {/* {props.startIcon ? <div className="mr-1" >{props.startIcon}</div> : null} */}
             {props.startIcon ? <div className={props.text ? "mr-2" : ""}>{props.startIcon}</div> : null}
             {props.text} 

@@ -1,301 +1,264 @@
 import { useRef, useState } from "react";
 import { InputBox } from "../components/ui/InputBox";
-import axios from "axios"
+import { UserIcon } from "../Icon/userIcon";
+import { MailIcon } from "../Icon/mailIcon";
+import { LockIcon } from "../Icon/lockIcon";
+import axios from "axios";
 import { BACKEND_URL } from "../config";
-import { Brain, Mail, Lock, User, Check, ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 
 export default function Signup() {
-    const usernameRef = useRef<HTMLInputElement>(null);
-    const emailRef = useRef<HTMLInputElement>(null);
-    const passwordRef = useRef<HTMLInputElement>(null);
-    const confirmPasswordRef = useRef<HTMLInputElement>(null);
-    const [error, setError] = useState("");
-    const [success, setSuccess] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const navigate = useNavigate();
+  const usernameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordRef = useRef<HTMLInputElement>(null);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-    async function signup() {
-        setError("");
+  async function signup() {
+    setError("");
 
-        if(!usernameRef.current || !emailRef.current || !passwordRef.current || !confirmPasswordRef.current) {
-            setError("All fields are required");
-            return;
-        }
+    const username = usernameRef.current?.value?.trim();
+    const email = emailRef.current?.value?.trim();
+    const password = passwordRef.current?.value;
+    const confirmPassword = confirmPasswordRef.current?.value;
 
-        const username = usernameRef.current.value;
-        const email = emailRef.current.value;
-        const password = passwordRef.current.value;
-        const confirmPassword = confirmPasswordRef.current.value;
-
-        if(password !== confirmPassword) {
-            setError("Passwords don't match");
-            return;
-        }
-
-        setLoading(true);
-
-        try {
-            await axios.post(`${BACKEND_URL}/api/v1/signup`, {
-                username: username,
-                email: email,
-                password: password,
-                confirmPassword: confirmPassword
-            })
-            setSuccess(true);
-            setTimeout(() => {
-                navigate("/signin");
-            }, 2000);
-        } catch(err) {
-            const errorMessage = (err as any)?.response?.data?.message || "An error occurred during signup";
-            setError(errorMessage);
-        } finally {
-            setLoading(false);
-        }
+    if (!username || !email || !password || !confirmPassword) {
+      setError("All fields are required");
+      return;
+    }
+    if (!agreedToTerms) {
+      setError("You must agree to the Terms of Service and Privacy Policy");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords don't match");
+      return;
     }
 
-    const containerVariants = {
-        hidden: { opacity: 0, y: 20 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            transition: { duration: 0.6 }
-        }
-    };
-
-    const itemVariants = {
-        hidden: { opacity: 0, x: -20 },
-        visible: {
-            opacity: 1,
-            x: 0,
-            transition: { duration: 0.5 }
-        }
-    };
+    setLoading(true);
+    try {
+      await axios.post(`${BACKEND_URL}/api/v1/signup`, { username, email, password, confirmPassword });
+      setSuccess(true);
+      setTimeout(() => navigate("/signin"), 2000);
+    } catch (err) {
+      const errorMessage =
+        (err as unknown as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "An error occurred during signup";
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <div className="min-h-screen w-screen bg-linear-to-br from-blue-50 via-white to-purple-50 flex justify-center items-center px-4 relative overflow-hidden py-12">
-      {/* Animated background blobs */}
-      <motion.div
-        className="absolute top-20 right-20 w-80 h-80 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20"
-        animate={{ x: [0, 50, 0], y: [0, 30, 0] }}
-        transition={{ duration: 8, repeat: Infinity }}
-      />
-      <motion.div
-        className="absolute bottom-20 left-20 w-80 h-80 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20"
-        animate={{ x: [0, -50, 0], y: [0, -30, 0] }}
-        transition={{ duration: 7, repeat: Infinity }}
-      />
-
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 w-full max-w-md"
+    <div className="min-h-screen w-screen flex font-body">
+      {/* ─── LEFT PANEL ─── */}
+      <div
+        className="hidden lg:flex lg:w-1/2 relative overflow-hidden flex-col justify-between p-10"
+        style={{ background: "linear-gradient(160deg, #0d1554 0%, #101a77 35%, #1a237e 65%, #0a0f4a 100%)" }}
       >
-        {/* Product Header */}
-        <div className="text-center mb-8">
-          <motion.div
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ duration: 0.6, type: "spring" }}
-            className="flex items-center justify-center gap-2 mb-4"
-          >
-            <div className="p-2.5 bg-linear-to-br from-blue-600 to-purple-600 rounded-lg shadow-lg">
-              <Brain className="w-8 h-8 text-white" />
+        {/* Neural network SVG */}
+        <svg className="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg" style={{ opacity: 0.35 }}>
+          <defs>
+            <radialGradient id="ng1" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#7986cb" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="#7986cb" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {([
+            [80,120,260,300],[260,300,480,180],[480,180,680,350],[680,350,820,200],
+            [160,420,350,280],[350,280,560,460],[560,460,730,310],[730,310,900,480],
+            [100,580,300,440],[300,440,520,620],[520,620,700,480],[700,480,880,630],
+            [200,720,410,580],[410,580,600,740],[600,740,780,600],[780,600,950,750],
+            [50,320,230,190],[230,190,430,390],[430,390,620,250],[620,250,800,420],
+            [120,650,310,510],[310,510,510,680],[510,680,700,540],[700,540,870,700],
+            [180,860,370,730],[370,730,560,880],[560,880,760,760],[260,140,450,70],
+            [450,70,640,190],[640,190,820,90],[820,90,960,260],[40,200,200,80],
+          ] as [number,number,number,number][]).map(([x1,y1,x2,y2], i) => (
+            <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#5c6bc0" strokeWidth="0.7" />
+          ))}
+          {([
+            [80,120],[260,300],[480,180],[680,350],[820,200],[160,420],[350,280],
+            [560,460],[730,310],[900,480],[100,580],[300,440],[520,620],[700,480],
+            [880,630],[200,720],[410,580],[600,740],[780,600],[950,750],[230,190],
+            [430,390],[620,250],[800,420],[310,510],[510,680],[700,540],[370,730],
+            [560,880],[760,760],[450,70],[640,190],[820,90],[200,80],
+          ] as [number,number][]).map(([cx,cy], i) => (
+            <g key={i}>
+              <circle cx={cx} cy={cy} r="22" fill="url(#ng1)" />
+              <circle cx={cx} cy={cy} r="3.5" fill="#9fa8da" fillOpacity="0.95" />
+            </g>
+          ))}
+        </svg>
+        <div className="absolute inset-0 pointer-events-none"
+          style={{ background: "radial-gradient(ellipse at center, transparent 30%, rgba(5,8,40,0.55) 100%)" }} />
+
+        {/* Brand */}
+        <div className="relative z-10">
+          <button onClick={() => navigate("/")} className="cursor-pointer flex items-center gap-2.5 group">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center"
+              style={{ background: "rgba(255,255,255,0.12)", backdropFilter: "blur(8px)", border: "1px solid rgba(255,255,255,0.18)" }}>
+              <span className="material-symbols-outlined text-white" style={{ fontSize: "16px" }}>psychology</span>
             </div>
-            <span className="text-2xl font-bold text-gray-900">SecondBrain</span>
-          </motion.div>
-          <motion.p
-            variants={itemVariants}
-            className="text-gray-600 text-sm font-medium"
-          >
-            Build Your Knowledge Management System
-          </motion.p>
+            <span className="text-white font-headline font-semibold text-sm tracking-wide group-hover:text-indigo-200 transition-colors">
+              The Cognitive Architect
+            </span>
+          </button>
         </div>
 
-        {/* Success Message */}
-        {success && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3"
-          >
-            <Check className="w-5 h-5 text-green-600" />
-            <div>
-              <p className="text-green-700 font-semibold">Account created!</p>
-              <p className="text-green-600 text-sm">Redirecting to sign in...</p>
+        {/* Bottom copy */}
+        <div className="relative z-10">
+          <h2 className="text-4xl font-headline font-extrabold text-white leading-[1.15] mb-4">
+            Architecture for<br />the evolving mind.
+          </h2>
+          <p className="text-indigo-300 text-base leading-relaxed max-w-sm">
+            Experience the next generation of knowledge synthesis with organic, high-tech cognitive tools.
+          </p>
+        </div>
+      </div>
+
+      {/* ─── RIGHT PANEL ─── */}
+      <div className="w-full lg:w-1/2 flex flex-col bg-white">
+        <div className="flex-1 flex flex-col justify-center px-8 sm:px-14 py-12 max-w-lg mx-auto w-full">
+
+          {/* App Icon */}
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-7"
+            style={{ background: "linear-gradient(135deg, #101a77 0%, #2E3192 100%)" }}>
+            <span className="material-symbols-outlined text-white" style={{ fontSize: "20px" }}>psychology</span>
+          </div>
+
+          <h1 className="text-3xl font-headline font-extrabold text-gray-900 mb-1.5">Build Your Second Brain</h1>
+          <p className="text-slate-500 text-sm mb-6">Join the ecosystem of organic sophistication.</p>
+
+          {/* Success */}
+          {success && (
+            <div className="mb-5 px-4 py-3 rounded-lg bg-green-50 border border-green-200 flex items-center gap-3">
+              <span className="material-symbols-outlined text-green-600" style={{ fontSize: "18px" }}>check_circle</span>
+              <div>
+                <p className="text-green-700 font-semibold text-sm">Account created!</p>
+                <p className="text-green-600 text-xs">Redirecting to sign in...</p>
+              </div>
             </div>
-          </motion.div>
-        )}
+          )}
 
-        {/* Main Card */}
-        <motion.div
-          variants={itemVariants}
-          className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20"
-        >
-          {/* Title */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="mb-8"
-          >
-            <h2 className="text-3xl font-bold text-gray-900 text-center mb-2">
-              Join SecondBrain
-            </h2>
-            <p className="text-center text-gray-600 text-sm">
-              Start organizing your digital knowledge today
-            </p>
-          </motion.div>
-
-          {/* Error Message */}
+          {/* Error */}
           {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg"
-            >
+            <div className="mb-4 px-4 py-3 rounded-lg bg-red-50 border border-red-200">
               <p className="text-red-600 text-sm font-medium">{error}</p>
-            </motion.div>
+            </div>
           )}
 
           {/* Form */}
-          <div className="space-y-4 mb-8">
-            {/* Username Input */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
-            >
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Username
-              </label>
-              <div className="relative">
-                <User className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" />
-                <InputBox
-                  className="pl-10" 
-                  placeholder="your_username"
-                  type="text"
-                  ref={usernameRef}
+          <form onSubmit={(e) => { e.preventDefault(); signup(); }}>
+
+            {/* Username */}
+            <label className="block text-[10px] font-bold tracking-widest text-slate-500 uppercase mb-1.5">Full Name</label>
+            <InputBox
+              ref={usernameRef}
+              placeholder="Leonardo da Vinci"
+              type="text"
+              icon={<UserIcon size="md" />}
+            />
+
+            {/* Email */}
+            <label className="block text-[10px] font-bold tracking-widest text-slate-500 uppercase mb-1.5">Email Address</label>
+            <InputBox
+              ref={emailRef}
+              placeholder="curator@cognitive.arch"
+              type="email"
+              icon={<MailIcon size="md" />}
+            />
+
+            {/* Password */}
+            <label className="block text-[10px] font-bold tracking-widest text-slate-500 uppercase mb-1.5">Secure Password</label>
+            <InputBox
+              ref={passwordRef}
+              placeholder="Create a strong password"
+              type="password"
+              icon={<LockIcon size="md" />}
+            />
+
+            {/* Confirm Password */}
+            <label className="block text-[10px] font-bold tracking-widest text-slate-500 uppercase mb-1.5">Confirm Password</label>
+            <InputBox
+              ref={confirmPasswordRef}
+              placeholder="Re-enter your password"
+              type="password"
+              icon={<LockIcon size="md" />}
+            />
+
+            {/* Terms checkbox */}
+            <label className="flex items-start gap-2.5 cursor-pointer group mb-5">
+              <div className="relative mt-0.5 shrink-0">
+                <input
+                  type="checkbox"
+                  checked={agreedToTerms}
+                  onChange={(e) => setAgreedToTerms(e.target.checked)}
+                  className="sr-only"
                 />
+                <div className={`w-4 h-4 rounded border-2 flex items-center justify-center transition-all ${agreedToTerms ? "border-indigo-600 bg-indigo-600" : "border-slate-300 bg-white group-hover:border-indigo-400"}`}>
+                  {agreedToTerms && (
+                    <span className="material-symbols-outlined text-white" style={{ fontSize: "11px" }}>check</span>
+                  )}
+                </div>
               </div>
-            </motion.div>
+              <span className="text-xs text-slate-500 leading-relaxed">
+                I agree to the{" "}
+                <a href="#" className="text-indigo-700 hover:underline font-medium">Terms of Service</a>
+                {" "}and acknowledge the{" "}
+                <a href="#" className="text-indigo-700 hover:underline font-medium">Privacy Policy</a>
+              </span>
+            </label>
 
-            {/* Email Input */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.35 }}
-            >
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
-                <InputBox
-                  className="pl-10" 
-                  placeholder="you@example.com"
-                  type="email"
-                  ref={emailRef}
-                />
-              </div>
-            </motion.div>
-
-            {/* Password Input */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4 }}
-            >
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" />
-                <InputBox
-                  className="pl-10 mb-0"
-                  placeholder="Password"
-                  type="password"
-                  ref={passwordRef}
-                />
-              </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Must contain uppercase, number, and special character
-              </p>
-            </motion.div>
-
-            {/* Confirm Password Input */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.45 }}
-            >
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-5 h-5 text-gray-400" />
-                <InputBox
-                  className="pl-10" 
-                  placeholder="Re-enter your password"
-                  type="password"
-                  ref={confirmPasswordRef}
-                />
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Sign Up Button */}
-          <motion.button
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={signup}
-            disabled={loading || success}
-            className="w-full py-3 px-4 bg-linear-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            {loading ? "Creating Account..." : success ? "Account Created!" : "Sign Up"}
-            {!loading && !success && <ArrowRight className="w-5 h-5" />}
-          </motion.button>
-
-          {/* Divider */}
-          <div className="my-6 flex items-center">
-            <div className="flex-1 h-px bg-gray-200"></div>
-            <span className="px-3 text-xs text-gray-500 font-medium">ALREADY HAVE AN ACCOUNT?</span>
-            <div className="flex-1 h-px bg-gray-200"></div>
-          </div>
-
-          {/* Sign In Link */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-            className="text-center text-gray-700"
-          >
+            {/* Submit */}
             <button
-              onClick={() => navigate("/signin")}
-              className="text-blue-600 font-semibold hover:text-blue-700 transition"
+              type="submit"
+              disabled={loading || success}
+              className="cursor-pointer w-full py-3.5 text-white font-bold text-sm rounded-lg flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+              style={{ background: "linear-gradient(135deg, #101a77 0%, #2E3192 100%)" }}
             >
-              Sign in here
+              {loading ? "Creating Account..." : success ? "Account Created!" : (
+                <>
+                  Create Account
+                  <span className="material-symbols-outlined" style={{ fontSize: "18px" }}>arrow_forward</span>
+                </>
+              )}
             </button>
-          </motion.p>
-        </motion.div>
+          </form>
 
-        {/* Product Signature */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.7 }}
-          className="mt-8 text-center"
-        >
-          <p className="text-gray-600 text-xs">
-            <span className="font-semibold">SecondBrain</span> • Your digital knowledge companion
+          {/* Sign In link */}
+          <p className="text-center text-sm text-slate-500 mt-5">
+            Already have an account?{" "}
+            <button onClick={() => navigate("/signin")} className="cursor-pointer text-indigo-700 font-semibold hover:underline">
+              Sign In
+            </button>
           </p>
-        </motion.div>
-      </motion.div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="px-8 sm:px-14 py-4 border-t border-slate-100 flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-slate-400" style={{ fontSize: "14px" }}>lock</span>
+              <span className="text-xs text-slate-400 font-medium">End-to-end encryption</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-slate-400" style={{ fontSize: "14px" }}>storage</span>
+              <span className="text-xs text-slate-400 font-medium">Local-first storage</span>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <a href="#" className="text-xs text-slate-400 hover:text-slate-600 transition-colors">Security</a>
+            <a href="#" className="text-xs text-slate-400 hover:text-slate-600 transition-colors">Privacy</a>
+            <a href="#" className="text-xs text-slate-400 hover:text-slate-600 transition-colors">Terms</a>
+            <span className="text-xs text-slate-300">© {new Date().getFullYear()}</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

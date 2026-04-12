@@ -6,10 +6,18 @@ interface Content {
   _id: string;
   title: string;
   link: string;
-  type: "youtube" | "twitter" | "instagram" | "medium" | "linkedin" | "github" | "reddit";
+  type:
+    | "youtube"
+    | "twitter"
+    | "instagram"
+    | "medium"
+    | "linkedin"
+    | "github"
+    | "reddit";
   userId?: {
     _id: string;
     username: string;
+    email: string;
   };
 }
 
@@ -26,14 +34,19 @@ const initialState: ContentState = {
 };
 
 // Async thunk to fetch data
-export const fetchContents = createAsyncThunk("content/fetchContents", async () => {
-  const token = localStorage.getItem("token") || "";
-  const response = await axios.get<{ content: Content[] }>(`${BACKEND_URL}/api/v1/content`, {
-    headers: { Authorization: token },
-  });
-  console.log("📦 Fetched contents from API:", response.data.content);
-  return response.data.content;
-});
+export const fetchContents = createAsyncThunk(
+  "content/fetchContents",
+  async () => {
+    const token = localStorage.getItem("token") || "";
+    const response = await axios.get<{ content: Content[] }>(
+      `${BACKEND_URL}/api/v1/content`,
+      {
+        headers: { Authorization: token },
+      },
+    );
+    return response.data.content;
+  },
+);
 
 const contentSlice = createSlice({
   name: "content",
@@ -47,7 +60,6 @@ const contentSlice = createSlice({
       .addCase(fetchContents.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.contents = action.payload;
-        console.log("✅ Contents stored in Redux:", action.payload);
       })
       .addCase(fetchContents.rejected, (state, action) => {
         state.status = "failed";

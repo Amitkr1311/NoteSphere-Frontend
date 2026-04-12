@@ -26,9 +26,9 @@ export function SharedBrain() {
         );
         setUsername(res.data.username);
         setContents(res.data.contents || []);
-      } catch (err: any) {
+      } catch (err: unknown) {
         setError(
-          err.response?.data?.message || "Failed to fetch shared content"
+          (err as { response?: { data?: { message?: string } } }).response?.data?.message || "Failed to fetch shared content"
         );
       } finally {
         setLoading(false);

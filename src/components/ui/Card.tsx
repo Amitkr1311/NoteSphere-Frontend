@@ -14,7 +14,7 @@ import { BACKEND_URL } from "../../config";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "./store";
 import { fetchContents } from "./contentSlice";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 // ✅ Extended props — include _id for deletion
 interface cardProps {
@@ -23,6 +23,7 @@ interface cardProps {
   link: string;
   type: "youtube" | "twitter" | "instagram" | "medium" | "linkedin" | "github" | "reddit";
   readOnly?: boolean;
+  highlight?: boolean;
 }
 
 interface ToastState {
@@ -31,12 +32,18 @@ interface ToastState {
   type: "success" | "error";
 }
 
-export function Card({ _id, title, link, type, readOnly = false }: cardProps) {
+export function Card({ _id, title, link, type, readOnly = false, highlight = false }: cardProps) {
   const dispatch = useDispatch<AppDispatch>();
   const [deleting, setDeleting] = useState(false);
   const [toast, setToast] = useState<ToastState>({ show: false, message: "", type: "success" });
+  const twitterContainerRef = useRef<HTMLDivElement>(null);
 
-  console.log("🎯 Card component received:", { _id, title, link, type });
+  // ✅ Process Twitter widget when tweet link changes
+  useEffect(() => {
+    if (type === "twitter" && twitterContainerRef.current && (window as any).twttr?.widgets) {
+      (window as any).twttr.widgets.load();
+    }
+  }, [link, type]);
 
   // Defensive checks
   const safeLink = link ?? "";
@@ -127,6 +134,8 @@ export function Card({ _id, title, link, type, readOnly = false }: cardProps) {
       className={`relative bg-white p-6 rounded-xl border border-gray-200 shadow-md max-w-96 min-h-56 min-w-72 flex flex-col transition-all duration-300 
       hover:shadow-lg hover:scale-[1.02] ${
         deleting ? "opacity-50 pointer-events-none" : ""
+      } ${
+        highlight ? "ring-2 ring-purple-500/60 border-purple-400 shadow-purple-200" : ""
       }`}
     >
       {/* ===== Header Section ===== */}
@@ -190,7 +199,7 @@ export function Card({ _id, title, link, type, readOnly = false }: cardProps) {
         )}
 
         {isTwitter && safeLink && (
-          <div className="w-72 h-48 overflow-auto rounded-md border border-gray-100">
+          <div ref={twitterContainerRef} className="w-72 h-48 overflow-auto rounded-md border border-gray-100">
             <blockquote className="twitter-tweet">
               <a href={twitterLink}></a>
             </blockquote>

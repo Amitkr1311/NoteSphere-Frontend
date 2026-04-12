@@ -17,9 +17,10 @@ interface Message {
 interface ChatProps {
   isOpen: boolean;
   onClose: () => void;
+  onMatchedContentIds?: (ids: string[]) => void;
 }
 
-export function ChatModal({ isOpen, onClose }: ChatProps) {
+export function ChatModal({ isOpen, onClose, onMatchedContentIds }: ChatProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -64,6 +65,9 @@ export function ChatModal({ isOpen, onClose }: ChatProps) {
         timestamp: new Date(),
       };
 
+      const matchedContentIds: string[] = response.data.matchedContentIds || [];
+      onMatchedContentIds?.(matchedContentIds);
+
       setMessages((prev) => [...prev, assistantMessage]);
     } catch (error) {
       console.error("Error sending message:", error);
@@ -99,7 +103,7 @@ export function ChatModal({ isOpen, onClose }: ChatProps) {
               💬
             </div>
             <div>
-              <h2 className="font-semibold text-sm">Chat Assistant</h2>
+              <h2 className="font-semibold text-sm">Cognitive Assistant</h2>
               <p className="text-xs opacity-90">Ask about your content</p>
             </div>
           </div>
@@ -140,7 +144,7 @@ export function ChatModal({ isOpen, onClose }: ChatProps) {
                 {/* Show sources for assistant messages */}
                 {message.role === "assistant" && message.sources && message.sources.length > 0 && (
                   <div className="mt-2 pt-2 border-t border-gray-300 text-xs">
-                    <p className="font-semibold text-gray-700 mb-1">📚 Sources:</p>
+                    <p className="font-semibold text-gray-700 mb-1">Sources:</p>
                     {message.sources.map((source, idx) => (
                       <div key={idx} className="mb-1">
                         <span className="inline-block bg-gray-100 px-2 py-0.5 rounded text-gray-600">

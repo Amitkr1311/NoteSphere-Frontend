@@ -7,9 +7,11 @@ import { Card } from "./Card";
 interface ContentListProps {
   filter: string;
   sortBy: string;
+  searchQuery?: string;
+  highlightedContentIds?: string[];
 }
 
-export function ContentList({ filter, sortBy }: ContentListProps) {
+export function ContentList({ filter, sortBy, searchQuery = "", highlightedContentIds = [] }: ContentListProps) {
   const dispatch = useDispatch<AppDispatch>();
 
   // ✅ Extract Redux state
@@ -18,12 +20,19 @@ export function ContentList({ filter, sortBy }: ContentListProps) {
   const error = useSelector((state: RootState) => state.content.error);
 
   // ✅ Filter contents based on selected filter
-  const filteredContents = filter === "All" 
+  const filteredByType = filter === "All" 
     ? contents 
     : contents.filter(content => content.type.toLowerCase() === filter.toLowerCase());
 
+  // ✅ Filter contents based on search query
+  const filteredBySearch = searchQuery.trim() === ""
+    ? filteredByType
+    : filteredByType.filter(content => 
+        content.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
   // ✅ Sort contents based on sortBy option
-  const sortedContents = [...filteredContents].sort((a, b) => {
+  const sortedContents = [...filteredBySearch].sort((a, b) => {
     switch (sortBy) {
       case "recent":
         // Assuming newer _id means more recent (MongoDB ObjectId behavior)
@@ -60,14 +69,18 @@ export function ContentList({ filter, sortBy }: ContentListProps) {
   if (sortedContents.length === 0)
     return (
       <div className="text-gray-500 italic text-center mt-10">
-        {filter === "All" ? "No content added yet. ✨" : `No ${filter} content found. Try adding some!`}
+        {searchQuery.trim() !== "" 
+          ? `No results found for "${searchQuery}". Try a different search!` 
+          : filter === "All" 
+          ? "No content added yet. ✨" 
+          : `No ${filter} content found. Try adding some!`}
       </div>
     );
 
   return (
     <div className="flex gap-6 flex-wrap justify-start p-4 transition-all">
       {sortedContents.map((content) => {
-        console.log("🎴 Rendering card for:", content);
+        const isHighlighted = highlightedContentIds.includes(content._id);
         return (
           <Card 
             key={content._id} 
@@ -75,6 +88,7 @@ export function ContentList({ filter, sortBy }: ContentListProps) {
             type={content.type} 
             title={content.title} 
             link={content.link} 
+            highlight={isHighlighted}
           />
         );
       })}

@@ -11,6 +11,8 @@ export function DashBoard() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [selectedFilter, setSelectedFilter] = useState("All");
   const [sortBy, setSortBy] = useState("recent");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [highlightedContentIds, setHighlightedContentIds] = useState<string[]>([]);
 
   return (
     <div className="flex flex-col">
@@ -21,6 +23,8 @@ export function DashBoard() {
         onOpenChat={() => setChatOpen(true)}
         sortBy={sortBy}
         onSortChange={setSortBy}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
       />
       <div className="flex flex-1">
         <SideBar 
@@ -33,10 +37,19 @@ export function DashBoard() {
           <CreateContentModal open={modelOpen} onClose={() => {
             setModelOpen(false);
           }}/>
-          <ChatModal isOpen={chatOpen} onClose={() => setChatOpen(false)} />
+          <ChatModal
+            isOpen={chatOpen}
+            onClose={() => setChatOpen(false)}
+            onMatchedContentIds={setHighlightedContentIds}
+          />
 
           <div className="flex gap-6 flex-wrap justify-start pr-8">
-            <ContentList filter={selectedFilter} sortBy={sortBy} />
+            <ContentList
+              filter={selectedFilter}
+              sortBy={sortBy}
+              searchQuery={searchQuery}
+              highlightedContentIds={highlightedContentIds}
+            />
           </div>
         </div>
       </div>
