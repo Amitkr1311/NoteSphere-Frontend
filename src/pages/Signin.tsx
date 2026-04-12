@@ -24,7 +24,7 @@ export default function Signin() {
 
     try {
       const response = await axios.post(`${BACKEND_URL}/api/v1/signin`, {
-        username: email,
+        email: email,
         password: password,
       });
       const responseData = response.data;
